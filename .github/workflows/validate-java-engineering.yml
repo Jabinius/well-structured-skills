@@ -1,0 +1,26 @@
+name: Validate Java Engineering skill
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci --prefix java-engineering/scripts
+      - run: python3 .release/check_public_snapshot.py --release
+      - run: python3 java-engineering/scripts/check_templates.py
+      - run: python3 -m unittest discover -s java-engineering/scripts -p 'test_*.py' -q
