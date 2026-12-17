@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>@@title</title>
+<style>
+:root{--fg:#183041;--sub:#4d616d;--line:#dbe4e5;--base:#fff;--tint:#edf6f4;--ink:#09695f;--warn:#8a4e05;--paper:#ffefdc;color-scheme:light dark}
+*{box-sizing:border-box}
+body{background:var(--base);color:var(--fg);font:16px/1.75 system-ui,"PingFang SC",sans-serif;margin:0;border-top:5px solid var(--ink)}
+main{max-width:1190px;padding:34px 30px 60px;margin:auto;overflow-wrap:anywhere}
+nav,.byline{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap;font-size:.88rem;color:var(--sub)}
+.byline{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px}
+.byline b{letter-spacing:.09em;color:var(--ink);text-transform:uppercase}
+h1,h2{line-height:1.42;text-wrap:balance}
+h1{font-size:clamp(1.65rem,3vw,2.25rem);margin:24px 0 14px;letter-spacing:-.02em}
+h2{font-size:1.28rem;margin:32px 0 12px;scroll-margin-top:1em}
+p{max-width:54em;margin:8px 0}
+h1+p{padding:15px 20px;border-left:4px solid var(--ink);background:var(--tint);max-width:none;font-size:1.06rem}
+a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover,a:focus-visible{text-decoration-thickness:2px}
+code{font: .92em ui-monospace,monospace;color:var(--sub)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.93rem;line-height:1.65}
+th,td{border-bottom:1px solid var(--line);padding:13px 11px;text-align:left;vertical-align:top}
+thead{background:var(--tint);color:var(--ink)}
+th:first-child{width:16%}th:nth-child(2){width:22%}th:nth-child(3){width:32%}th:nth-child(4){width:18%}th:last-child{width:12%}
+td:first-child{font-weight:620}td:nth-child(4){color:var(--ink);font-weight:560}
+td.pending{background:var(--paper);color:var(--warn)}
+nav{margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
+@media(prefers-color-scheme:dark){:root{--fg:#e4ecee;--sub:#b6c8ce;--line:#354953;--base:#14232a;--tint:#1b3638;--ink:#91ded2;--paper:#3d3022;--warn:#ffd296}}
+@media(max-width:780px){
+main{padding:22px 16px 38px}h1+p{padding:12px 13px}
+thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+table,tbody,tr,td{display:block;width:100%}
+tr{border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:0 0 18px;break-inside:avoid}
+td{display:grid;grid-template-columns:4.25em 1fr;gap:.4em;padding:10px}
+td:first-child{background:var(--tint)}td:last-child{border:0}
+td:before{content:attr(data-label);color:var(--sub);font-size:.87em;font-weight:540}
+}
+@media print{body{border:0;color:#000;background:#fff}main{padding:0}h2{break-after:avoid}tr{break-inside:avoid}nav{display:none}table{font-size:10pt}}
+</style>
+</head>
+<body>
+<main>
+<div class="byline"><b>@@kind</b><span>@@record</span></div>
+@@body
+<nav aria-label="报告导航"><a href="#验证范围">验证范围</a><a href="#观察结果">观察结果</a><a href="#证据与局限">证据与局限</a><a href="#top">回到开头 ↑</a></nav>
+</main>
+</body>
+</html>

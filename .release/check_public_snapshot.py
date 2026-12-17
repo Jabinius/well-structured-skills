@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the files selected for the public Java Engineering release."""
+"""Check the files selected for the public Software Engineering release."""
 
 from __future__ import annotations
 

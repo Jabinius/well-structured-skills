@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="use-iframe" content="true">
+<meta name="html-box-height-mode" content="viewport">
+<meta name="description" content="测试结论、用例结果、分模块预期与验证证据">
+<title>@@title</title>
+<style>
+#case-results td[data-label="实际"],#case-results td[data-label="失败原因类型"]{white-space:pre-wrap}
+:root{font:16px/1.55 system-ui,sans-serif;color:#243047;background:#fff;color-scheme:light}body{margin:0}main{max-width:none;margin:auto;padding:20px 18px}h1{font-size:2rem;margin:0 0 8px}h2{font-size:1.2rem;margin:22px 0 10px}h3{font-size:1rem;margin:18px 0 6px}p{margin:6px 0}a{color:#1857a4}.metadata,.count{color:#53647d;font-size:.9rem}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{padding:8px 9px;text-align:left;vertical-align:top;border-bottom:1px solid #dce4ef;overflow-wrap:anywhere}th{background:#f4f7fb}.case-id{width:7%}.expected{width:36%}.actual{width:33%}.result{width:7%}.reason{width:17%}.case-title{font-weight:600;margin-bottom:5px}.success{color:#18734e}.failure{color:#a93333}.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:end;background:#f4f7fb;padding:12px;border-radius:8px;margin-bottom:12px}label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:.9rem;min-width:0;max-width:100%}select{max-width:100%;min-width:0}#report-run-label{width:min(100%,22rem)}button,select{font:inherit;min-height:38px;padding:5px 10px;border:1px solid #899bb2;border-radius:5px;background:white;color:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #3280da;outline-offset:2px}[hidden]{display:none!important}.js-active:not([data-all-runs]) .row-run{display:none!important}.count{align-self:center;margin:0}details{margin:0}.evidence-row>td{padding:0 9px 6px}.evidence-row summary{padding:6px 0}.evidence-row .evidence-content{padding:0 8px 12px}tr[data-result]>td{border-bottom:0}summary{cursor:pointer;color:#1857a4;font-weight:600}summary:focus-visible{outline:3px solid #3280da;outline-offset:2px}.evidence-content{margin-top:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,monospace;background:#f4f7fb;padding:10px;border-radius:6px}
+
+.case-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}.case-tags span{border-radius:4px;padding:1px 6px;font-size:.8rem;line-height:1.5;background:#eef2f7;color:#31445e}.case-tags .case-feature{background:#edf4ef;color:#28533b}.case-scenario{color:#53647d;font-size:.9rem;margin-bottom:4px}
+.module-expectations{margin:2px 0 10px;font-size:.94rem}.module-expectations th{background:#edf3fa}.module-expectations th:first-child{width:15%}.module-expectations th:last-child{width:36%}.module-expectations td:first-child{color:#284a71;font-weight:600}.module-expectations tr:last-child td{border-bottom:0}
+#conclusion{background:#f4f7fb;border-left:3px solid #496f9f;border-radius:5px;padding:12px 15px;margin-top:14px}#conclusion h2{margin:0 0 5px}.acceptance{font-weight:650}.js-active[data-embedded] header h1{display:none}
+@media(max-width:640px){main{padding:18px 12px}h1{font-size:1.55rem}thead{display:none}table,tbody,tr,td{display:block;width:auto}tr{border:1px solid #dce4ef;border-radius:7px;margin-bottom:12px;padding:6px}td{border:0;padding:5px 8px}td::before{content:attr(data-label) '：';font-weight:600}.controls{gap:10px}.evidence-row{margin-top:-12px;border-top:0;border-top-left-radius:0;border-top-right-radius:0}.evidence-row>td::before{content:none}.evidence-row>td{padding:0 8px 8px}}
+@media(max-width:640px){.module-expectations tr{margin:4px 0;padding:6px 8px;border:0;background:#f4f7fb}.module-expectations td{padding:3px 0}.module-expectations td:first-child::before{content:none}.module-expectations td:not(:first-child)::before{color:#53647d;font-size:.86rem}}
+@media print{@page{margin:12mm}table{font-size:11px}th,td{padding:7px 5px}th:first-child,td:first-child,th:nth-child(4),td:nth-child(4){white-space:nowrap}main{max-width:none;padding:0}h2{break-after:avoid}tr{break-inside:avoid}.controls,#report-empty,.evidence-row{display:none!important}a{color:inherit}}
+</style>
+</head>
+<body><main>
+<header><h1>1 @@title</h1><p class="metadata" id="report-metadata" data-environment="@@environment" data-time="@@time" data-run-id="@@run_id">@@metadata</p></header>
+<section id="conclusion"><h2>1.1 结论</h2>@@acceptance<p><span id="report-scope">全部用例</span>　<strong id="report-verdict">@@result</strong>。<span id="report-summary">@@summary</span></p></section>
+<section id="results"><h2>1.2 用例结果</h2>
+<div id="report-controls" class="controls" hidden>
+<label id="report-run-label" hidden>轮次（含版本）<select id="report-run"><option value="">全部轮次</option></select></label>
+<label>结果<select id="report-result"><option value="">全部</option><option>成功</option><option>失败</option></select></label>
+<label>失败原因类型<select id="report-reason"><option value="">全部</option></select></label>
+<label id="report-sort-label" hidden>评分排序<select id="report-sort"><option value="original">原始顺序</option><option value="asc">从低到高</option><option value="desc">从高到低</option></select></label>
+<button id="report-reset" type="button">重置</button><p id="report-count" class="count" role="status" aria-live="polite"></p>
+</div><p id="report-empty" hidden>没有符合条件的用例。</p>
+<table id="case-results"><colgroup><col class="case-id"><col class="expected"><col class="actual"><col class="result"><col class="reason"></colgroup>
+<thead><tr><th>用例</th><th>预期</th><th>实际</th><th>结果</th><th>失败原因类型</th></tr></thead><tbody>@@rows</tbody></table>
+@@coverage
+</section>
+
+</main>
+<script id="report-controls-script">
+(() => {
+ const body=document.querySelector('#case-results tbody');
+ const entries=Array.from(body.querySelectorAll('tr[data-result]'),(row,index)=>({row,evidence:row.nextElementSibling,index,score:row.hasAttribute('data-score')?Number(row.dataset.score):null}));
+ const coverageRows=Array.from(document.querySelectorAll('#out-of-scope tbody tr'));
+ const run=document.getElementById('report-run');
+ const runs=new Map(entries.filter(e=>e.row.dataset.run).map(e=>[e.row.dataset.run,e.row.dataset.runLabel]));
+ for(const [id,label] of runs){
+  const row=entries.find(e=>e.row.dataset.run===id).row;
+  const version=row.dataset.runVersion;
+  run.add(new Option(version?version+' · '+id:label,id));
+ }
+ const latestRun=runs.keys().next().value ?? '';
+ run.value=latestRun;
+ document.getElementById('report-run-label').hidden=runs.size<=1;
+ const main=document.querySelector('main');
+ main.classList.add('js-active');
+ main.toggleAttribute('data-embedded',window.parent!==window);
+ const metadata=document.getElementById('report-metadata');
+ const acceptance=document.querySelector('#conclusion .acceptance');
+ const scope=document.getElementById('report-scope');
+ const verdict=document.getElementById('report-verdict');
+ const summary=document.getElementById('report-summary');
+ function summarize(selectedRun){
+  if(acceptance)acceptance.hidden=!!selectedRun&&selectedRun!==latestRun;
+  scope.textContent=selectedRun?'本轮用例':'全部用例';
+  const scoped=entries.filter(e=>!selectedRun||e.row.dataset.run===selectedRun);
+  const successes=scoped.filter(e=>e.row.dataset.result==='成功').length;
+  verdict.textContent=successes===scoped.length?'成功':'失败';
+  const prefix=runs.size&&!selectedRun?runs.size+' 轮，':'';
+  summary.textContent=prefix+scoped.length+' 条用例，成功 '+successes+'、失败 '+(scoped.length-successes)+'。';
+  if(runs.size)metadata.textContent=selectedRun?runs.get(selectedRun):'全部轮次';
+  main.toggleAttribute('data-all-runs',runs.size>0&&!selectedRun);
+
+  return scoped.length;
+ }
+ const result=document.getElementById('report-result'),reason=document.getElementById('report-reason'),sort=document.getElementById('report-sort');
+ for(const value of new Set(entries.map(e=>e.row.dataset.reason).filter(Boolean)))reason.add(new Option(value,value));
+ document.getElementById('report-sort-label').hidden=!entries.some(e=>e.score!==null);
+ // The static HTML numbers every block. Keep expanded evidence in reading order after filtering.
+ function numberVisibleHeadings(printing=false){
+  const visible=[],hidden=[];
+  for(const heading of document.querySelectorAll('#results h3')){
+   const skipped=heading.closest('[hidden],details:not([open])')||(printing&&heading.closest('.evidence-row'));
+   (skipped?hidden:visible).push(heading);
+  }
+  // Collapsed blocks keep unique numbers after the visible sequence.
+  let index=0;
+  for(const heading of visible.concat(hidden)){
+   const prefix='1.2.'+(++index)+' ';
+   if(!heading.textContent.startsWith(prefix))heading.textContent=heading.textContent.replace(/^1\.2\.\d+ /,prefix);
+  }
+ }
+ body.addEventListener('toggle',()=>numberVisibleHeadings(),true);
+ function apply(){
+  const total=summarize(run.value);
+  const ordered=[...entries];
+  if(sort.value!=='original')ordered.sort((a,b)=>a.score===null?(b.score===null?a.index-b.index:1):b.score===null?-1:((sort.value==='asc'?a.score-b.score:b.score-a.score)||a.index-b.index));
+  let count=0;
+  for(const e of ordered){e.row.hidden=!!((run.value&&e.row.dataset.run!==run.value)||(result.value&&e.row.dataset.result!==result.value)||(reason.value&&e.row.dataset.reason!==reason.value));e.evidence.hidden=e.row.hidden;if(!e.row.hidden)count++;body.append(e.row,e.evidence)}
+  for(const row of coverageRows)row.hidden=!!(run.value&&row.dataset.run!==run.value);
+  const countLabel=document.getElementById('report-count');
+  countLabel.textContent='显示 '+count+' / '+total+' 条';
+  countLabel.hidden=count===total;
+  document.getElementById('report-empty').hidden=count!==0;
+  numberVisibleHeadings();
+ }
+ run.addEventListener('change',apply);result.addEventListener('change',apply);reason.addEventListener('change',apply);sort.addEventListener('change',apply);
+ document.getElementById('report-reset').addEventListener('click',()=>{run.value=latestRun;result.value='';reason.value='';sort.value='original';apply()});
+ window.addEventListener('beforeprint',()=>{summarize('');for(const e of entries){e.row.hidden=false;e.evidence.hidden=false;body.append(e.row,e.evidence)}for(const row of coverageRows)row.hidden=false;numberVisibleHeadings(true)});
+ window.addEventListener('afterprint',apply);apply();document.getElementById('report-controls').hidden=false;
+})();
+</script></body></html>
