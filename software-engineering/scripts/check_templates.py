@@ -1845,6 +1845,12 @@ def check_project_docs(root: Path) -> list[str]:
         errors.append(f"{index}: 缺少总索引")
     entries = quality.index_entries(index.read_text(encoding="utf-8")) if index.is_file() else set()
     targets = {entry.partition("#")[0] for entry in entries}
+    if (root / "manifest.json").exists():
+        import project_manifest
+        try:
+            project_manifest.read(root)
+        except (ValueError, OSError) as err:
+            errors.append(f"manifest.json {err}")
     errors.extend(check_project_sections(root, targets))
     errors.extend(check_library_links(root))
     if not releases.is_dir():

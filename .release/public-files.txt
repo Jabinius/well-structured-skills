@@ -128,11 +128,14 @@ software-engineering/scripts/document_quality.py
 software-engineering/scripts/document_structures.py
 software-engineering/scripts/package-lock.json
 software-engineering/scripts/package.json
+software-engineering/scripts/project-manifest.schema.json
+software-engineering/scripts/project_manifest.py
 software-engineering/scripts/render_test_report.py
 software-engineering/scripts/test_check_html_report.py
 software-engineering/scripts/test_check_templates.py
 software-engineering/scripts/test_document_quality.py
 software-engineering/scripts/test_document_structures.py
 software-engineering/scripts/test_practices.py
+software-engineering/scripts/test_project_manifest.py
 software-engineering/scripts/test_project_start.py
 software-engineering/scripts/test_render_test_report.py

@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Software Engineering 文档库",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "name",
+    "displayName",
+    "description"
+  ],
+  "properties": {
+    "kind": {
+      "const": "software-engineering.project"
+    },
+    "schemaVersion": {
+      "const": 1,
+      "type": "integer"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "displayName": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 240
+    },
+    "description": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 240
+    },
+    "lifecycle": {
+      "enum": [
+        "idea",
+        "development",
+        "active",
+        "maintenance",
+        "archived"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "\\S",
+        "maxLength": 240
+      }
+    },
+    "platforms": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "\\S",
+        "maxLength": 240
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "type"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 240
+          },
+          "type": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 240
+          },
+          "technologies": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 240
+            }
+          }
+        }
+      }
+    },
+    "documentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layout": {
+          "const": "software-engineering-v1"
+        },
+        "index": {
+          "type": "string",
+          "pattern": "^(?!/|.*\\\\|.*(?:^|/)\\.\\.(?:/|$)).+\\.md$"
+        },
+        "introduction": {
+          "type": "string",
+          "pattern": "^(?!/|.*\\\\|.*(?:^|/)\\.\\.(?:/|$)).+\\.md$"
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "url"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 240
+          },
+          "type": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 240
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://[^/@\\s]+(?:/[^\\s]*)?$"
+          }
+        }
+      }
+    }
+  }
+}
