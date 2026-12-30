@@ -139,3 +139,7 @@ software-engineering/scripts/test_practices.py
 software-engineering/scripts/test_project_manifest.py
 software-engineering/scripts/test_project_start.py
 software-engineering/scripts/test_render_test_report.py
+software-spec/SKILL.md
+software-spec/references/software-spec.md
+software-spec/scripts/init-repository/software_spec.py
+software-spec/scripts/program.py

@@ -2,6 +2,28 @@
 
 一套供开发团队和 AI 编程助手使用的软件工程指南。你可以用它梳理需求、编写技术方案、实现功能、评审代码和设计测试。每类任务都有对应的规范、模板或检查方法。
 
+## 安装 Software Spec 项目助手
+
+[software-spec](software-spec/SKILL.md) 供助手调用本机 Software Spec，支持从空目录立项、从已有 Git 提交接入项目，以及维护设计、测试反馈和评审记录。[software-engineering](software-engineering/SKILL.md) 是通用工程指南。两个 Skill 可以同时安装。
+
+准备 Node.js、npm 和 Git，复制本仓库的 HTTPS 地址。在目标项目根目录运行以下命令，粘贴仓库地址后按回车。
+
+```sh
+read -r skill_repo && npx skills add "$skill_repo" --skill software-spec -a codex
+```
+
+Codex 在当前项目的 `.agents/skills/software-spec` 下读取技能。个人全局安装可追加 `-g`。Claude Code 用户把 `-a codex` 换成 `-a claude-code`。如果只想查看仓库提供的技能，可运行 `npx skills add "$skill_repo" --list`。
+
+在 macOS 或 Linux 上，用 Python 3.9 或更高版本检查项目安装。下面的命令只显示帮助。
+
+```sh
+python3 -B .agents/skills/software-spec/scripts/program.py spec --help
+```
+
+执行项目操作前，按[应用安装说明](https://software-spec-official.falconest.win/#/doc/examples/install)校验并解压应用包。已有应用可以直接使用。首次安装时，在解压目录执行 `python3 -B install.py --app-only`，核对本地域名后运行 `npm start`。应用使用 Node.js 24.15 至 24.x。
+
+重新载入技能，在目标目录告诉助手“用 software-spec 从当前 Git 提交初始化项目，把确认链接发给我”。本人在本机应用核对立项和目标版本，签发项目密钥。只在本机绑定命令的隐藏输入中填写密钥。详见[项目操作规程](software-spec/references/software-spec.md)。
+
 ## 如何使用
 
 - **安装为 Skill**　将完整的 [software-engineering 文件夹](software-engineering/)放入工具指定的技能目录，再选用 `software-engineering`。支持链接安装的工具可直接使用该文件夹的 GitHub 链接。
