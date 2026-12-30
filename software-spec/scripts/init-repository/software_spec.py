@@ -22,8 +22,8 @@ MARKER = ".agents/software-spec.json"
 LOCAL = Path.home() / ".config/software-engineering/keys"
 READ = ("status", "schema", "templates", "kinds", "capabilities", "documents", "objects", "relations",
         "impact", "checks", "comments", "versions", "reviews", "events", "sources", "search", "simulate",
-        "tree", "workflow", "board", "system", "views", "designs", "changes")
-WRITE = ("preview", "document", "object", "batch", "comment", "reply", "submit", "snapshot", "design", "artwork", "code")
+        "tree", "workflow", "board", "system", "views", "designs", "changes", "source", "lint", "preferences")
+WRITE = ("preview", "document", "object", "batch", "comment", "reply", "submit", "snapshot", "design", "artwork", "code", "save-source")
 
 
 class StopRedirect(HTTPRedirectHandler):
@@ -158,7 +158,7 @@ class Client:
         except HTTPError as exc:
             try:
                 detail = json.load(exc)["error"]
-                message = " ".join(str(detail.get(k, "")) for k in ("code", "path", "message"))
+                message = " ".join(str(detail[k]) for k in ("ruleId", "code", "path", "message") if detail.get(k))
             except (TypeError, KeyError, ValueError, AttributeError):
                 message = "请核对应用与账号状态"
             raise ValueError("HTTP %s %s" % (exc.code, message)) from None
@@ -405,6 +405,15 @@ def run(args):
         raise ValueError("历史版本只读")
     query = {k: v for k, v in vars(args).items() if k in ("version", "kind", "template", "status", "author", "before", "subject") and v}
     suffix = "?" + urlencode(query) if query else ""
+    if action == "source":
+        if target not in (None, "idl", "json"):
+            raise ValueError("导出格式为 idl 或 json")
+        query["language"] = target or "idl"
+        return client.scoped("source?" + urlencode(query))
+    if action in ("lint", "save-source"):
+        if target:
+            raise ValueError("从标准输入传入包含 language 和 text 的 JSON 对象")
+        return client.scoped("source" if action == "save-source" else "lint" + suffix, "POST", parse_body())
     if action == "code":
         if target:
             raise ValueError("登记代码不接受条目编号。独立脚本请使用 --file")

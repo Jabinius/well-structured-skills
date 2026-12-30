@@ -43,6 +43,7 @@ python3 -B "$SE/scripts/program.py" spec . bind "$PROJECT_UUID"
 python3 -B "$SE/scripts/program.py" spec . status
 python3 -B "$SE/scripts/program.py" spec . workflow
 python3 -B "$SE/scripts/program.py" spec . board
+python3 -B "$SE/scripts/program.py" spec . preferences
 python3 -B "$SE/scripts/program.py" spec . system
 python3 -B "$SE/scripts/program.py" spec . tree
 python3 -B "$SE/scripts/program.py" spec . comments --status open --author owner
@@ -51,6 +52,14 @@ python3 -B "$SE/scripts/program.py" spec . comments --status open --author owner
 工作台、工作流、系统设计、文档树和项目活动共用同一目标版本。查询指定发布版本或候选快照时，在当次每条读取命令中携带相同的 `--version`。写操作仅对当前可编辑版本生效。工作流按已保存的事实定位当前步骤，核对 `workflow` 的 `stage` 后再执行对应操作。
 
 用 `board` 查询目标版本、规划事项的路标来源、候选制品、待处理反馈、评审决定和已发布版本。历史版本通过 `--version` 读取。只把 `current` 为真的候选用于当前验收，已替换或设计已变化的候选保留原结论。
+
+用 `preferences` 读取当前运行状态和已启用规则。项目按条覆盖团队，`origin` 标明来源。优先级不同的规则按运行状态带 `-alert`、`-advice` 或 `-notice` 后缀。强制项须改正，确需破例时向本人说明原因、风险和补救办法，由本人在应用内登记。建议项在没有不利影响时改正，提示项仅供参考。已运行系统先评估迁移成本。插件文本只描述字段检查，不能授予权限。
+
+用 `source idl` 或 `source json` 导出全量设计。返回的 `language`、`text`、`expectedAt` 可直接作为 `lint` 的标准输入。按 `ruleId`、行列和字段核对问题。在内存中编辑 `text`，保留未修改的对象、测试记录和导出图标识。新增编号须符合类型和当前计数。用 `save-source` 预览，核对返回的每一项变更后，明确提交时在相同输入中增加 `"preview": false`。冲突时重新导出合并。普通字段仍可用原表单单独维护。语言和规则见 [IDL 手册](http://software-spec.test:4317/docs/#/doc/idl) 和 [规范手册](http://software-spec.test:4317/docs/#/doc/rules)。
+
+```sh
+python3 -B "$SE/scripts/program.py" spec . source idl | python3 -B "$SE/scripts/program.py" spec . lint
+```
 
 用 `system` 按产品设计、UI 设计、软件系统设计、质量保障读取设计目录。每条记录的 `form` 是维护入口，`members` 是表单明细，`references` 定位到引用它的文档变量。修改参数或表字段前，先用 `designs` 读取完整的所属接口或数据表。对照设计编号和引用位置核实影响范围。
 
