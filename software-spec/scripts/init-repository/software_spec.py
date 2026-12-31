@@ -145,7 +145,7 @@ class Client:
         self.op = transport()
         session = self.request("session")
         if (session.get("actor") or {}).get("type") != "agent" or session.get("projectId") != self.project:
-            raise ValueError("身份或项目不匹配，停止操作")
+            raise ValueError("身份或项目不匹配，停止操作。请在目标目录核对项目编号和 Agent Key 所属项目，重新复制绑定命令。")
         self.session = session
 
     def request(self, path, method="GET", data=None):
@@ -161,7 +161,21 @@ class Client:
                 message = " ".join(str(detail[k]) for k in ("ruleId", "code", "path", "message") if detail.get(k))
             except (TypeError, KeyError, ValueError, AttributeError):
                 message = "请核对应用与账号状态"
+            if exc.code in (401, 403):
+                message += "。请在 Agent Key 页核对所属项目、权限和有效期，必要时重新签发并绑定。"
             raise ValueError("HTTP %s %s" % (exc.code, message)) from None
+        except OSError:
+            raise ValueError("无法连接本机应用。请确认服务已启动且 software-spec.test 指向 127.0.0.1，再在目标目录运行 status。") from None
+
+    def confirm_binding(self):
+        """只在核对项目并读取或写入本机标记后，登记本密钥最近的验证时间。"""
+        if not self.session.get("bindingReceipt"):
+            return {}
+        try:
+            result = self.scoped("connection", "POST", {"verified": True})
+            return {"verifiedAt": result["checked"]}
+        except (OSError, KeyError, ValueError):
+            return {"warning": "本机已绑定，应用未收到验证时间。请在项目根目录重新运行 status。"}
 
     def scoped(self, suffix="", method="GET", data=None):
         return self.request("projects/" + self.project + ("/" + suffix if suffix else ""), method, data)
@@ -385,9 +399,9 @@ def run(args):
         if not os.getenv("SOFTWARE_SPEC_AGENT_KEY") or args.store_key:
             save(LOCAL / project, key + "\n")
         save(marker, json.dumps({"projectId": project}, indent=2) + "\n")
-        return {"bound": project, "name": state["name"], "scopes": client.session["scopes"]}
+        return {"bound": project, "name": state["name"], "scopes": client.session["scopes"], **client.confirm_binding()}
     if not config.get("projectId"):
-        raise ValueError("请先绑定 Software Spec 项目")
+        raise ValueError("当前目录未绑定。请进入项目根目录，从应用的 Agent Key 页复制对应项目的绑定命令。")
     project = checked_uuid(config["projectId"])
     client = Client(project, read_key(project))
     if action == "capabilities":
@@ -431,7 +445,9 @@ def run(args):
         return client.scoped("code", "POST", {**values, "expectedAt": state["updatedAt"]})
     if action == "status":
         state = client.scoped(suffix)
-        return {**{k: state[k] for k in ("id", "name", "version", "phase", "updatedAt", "archived", "checks")},
+        if state.get("id") != project:
+            raise ValueError("核对项目编号失败。请确认当前项目目录和密钥，再运行 status。")
+        return {**client.confirm_binding(), **{k: state[k] for k in ("id", "name", "version", "phase", "updatedAt", "archived", "checks")},
                 "guided": "flow" in state,
                 "actor": client.session["actor"], "scopes": client.session["scopes"],
                 "url": ORIGIN + "/#/p/" + project + ("?"+urlencode({"version": args.version}) if args.version else ""), "documents": len(state["documents"]), "objects": len(state["objects"])}
