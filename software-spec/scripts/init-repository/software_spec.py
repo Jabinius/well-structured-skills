@@ -63,7 +63,19 @@ def transport():
     return build_opener(StopRedirect(), ProxyHandler({}))
 
 
-def initialize(root, title=None, description="", history=False, git=False, join=None):
+def charter_proposal(draft, revision):
+    """只接受绑定本次提交的项目立项草稿，接入范围和测试清单不进入立项书。"""
+    if not isinstance(draft, dict) or set(draft) != {"revision", "charter"} or draft["revision"] != revision:
+        raise ValueError("立项草稿与当前 Git 提交不一致，请重新核对版本")
+    charter = draft["charter"]
+    keys = {"why", "users", "outcome", "tradeoffs", "architecture", "success"}
+    if not isinstance(charter, dict) or set(charter) != keys or not all(
+            isinstance(v, str) and 0 < len(v.strip()) <= 8000 for v in charter.values()):
+        raise ValueError("立项草稿请分别填写 why、users、outcome、tradeoffs、architecture、success")
+    return {"revision": revision, "charter": {k: v.strip() for k, v in charter.items()}}
+
+
+def initialize(root, title=None, description="", history=False, git=False, join=None, draft=None):
     """只登记待确认的初始化请求。本人在网页确认后，凭据仍需单独签发。"""
     project = Path(root).resolve(strict=True)
     protect_local(project)
@@ -71,6 +83,8 @@ def initialize(root, title=None, description="", history=False, git=False, join=
         raise ValueError("请使用实际项目根目录，配置目录不能是符号链接")
     if str(project).startswith("/Volumes/") and not Path(*project.parts[:3]).is_mount():
         raise ValueError("目标数据盘离线，已停止初始化")
+    if draft is not None and (not git or join is not None):
+        raise ValueError("立项草稿仅用于从 Git 提交初始化新项目")
     if join is not None:
         join = checked_uuid(join)
     # Presence of the historical manifest suggests a guide. Never read or modify its contents.
@@ -81,6 +95,8 @@ def initialize(root, title=None, description="", history=False, git=False, join=
             "historyGuide": history}
     if git:
         tree, package_name, summary = git_baseline(project)
+        if draft is not None:
+            body["charterDraft"] = charter_proposal(draft, tree["revision"])
         body.update(git=tree, name=title or package_name or project.name, description=description or summary)
     head = checkout(project, tree["revision"] if git else None)
     if head:
@@ -411,12 +427,15 @@ def run(args):
         raise ValueError("--join 仅用于初始化时预选要加入的项目")
     if args.git and action != "init":
         raise ValueError("--git 仅用于从 Git 提交初始化项目")
+    if args.charter_stdin and (action != "init" or not args.git or args.join is not None):
+        raise ValueError("--charter-stdin 仅用于新项目的 init --git")
     if args.history and action != "init":
         raise ValueError("--history 仅用于初始化时显示接入引导")
     if action == "init":
         if target:
             raise ValueError("请用 --name 指定项目名称")
-        return initialize(root, args.name, args.description, args.history, args.git, args.join)
+        draft = parse_body() if args.charter_stdin else None
+        return initialize(root, args.name, args.description, args.history, args.git, args.join, draft)
     if action == "bind":
         project = checked_uuid(target or "")
         if marker.exists() and config != {"projectId": project}:
@@ -563,6 +582,7 @@ def main(argv=None):
     parser.add_argument("--description", default="", help="初始化时的项目简介")
     parser.add_argument("--join", metavar="PROJECT_UUID", help="预选要加入的项目，仍需本人在网页确认")
     parser.add_argument("--git", action="store_true", help="仅从本机 Git 当前提交起草立项书和目标版本，忽略未提交的修改")
+    parser.add_argument("--charter-stdin", action="store_true", help="从标准输入接收与 Git 提交绑定的立项草稿 JSON，由本人核对后确认")
     parser.add_argument("--history", action="store_true", help="在初始化确认页预选历史资料接入引导，不读取文件")
     parser.add_argument("--file", type=Path, help="项目内设计导出图或独立脚本的相对路径")
     parser.add_argument("--version")
