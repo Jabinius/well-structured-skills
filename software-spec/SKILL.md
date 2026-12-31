@@ -9,7 +9,7 @@ description: 使用本机 Software Spec 管理软件项目。适用于初始化�
 
 ## 决定入口
 
-- 已有 `.agents/software-spec.json` 时，回到标记所在的目录。先运行 `status` 和 `workflow`，用项目编号核对身份。标记损坏时保留原件，不重建。
+- 已有 `.agents/software-spec.json` 时，回到标记所在的目录。有项目编号时运行 `status` 和 `workflow` 核对身份。模式为 `official` 时按标记分别维护内部设计和用户文档，不向自身实例建项。标记损坏时保留原件，不重建。
 - 本机已创建的项目，核对原项目和目录后使用该项目的绑定命令。运行 `status` 验证目标与权限，避免重复建项。
 - 新项目运行 `python3 -B "$SE/scripts/program.py" spec . init`。使用用户提供的项目名和介绍，按需增加 `--name`、`--description`。
 - 已有代码并且用户要求从仓库接入时运行 `python3 -B "$SE/scripts/program.py" spec . init --git`。说明提交、文件数量、版本来源和未提交改动的边界。已有历史文档可同时用 `--history`。

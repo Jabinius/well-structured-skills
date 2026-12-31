@@ -367,7 +367,7 @@ def run(args):
         raise ValueError("项目配置禁止使用符号链接")
     config = json.loads(marker.read_text(encoding="utf8")) if marker.exists() else {}
     if config.get("mode") == "official":
-        raise ValueError("本项目设计在 software-spec-official/doc 维护，禁止使用自身实例写入")
+        raise ValueError("本项目使用独立手册。按 .agents/software-spec.json 中的 documentation 和 userDocumentation 分别维护内部设计和用户文档，禁止使用自身实例写入")
     action, target = args.action, args.target
     if args.file and action not in ("artwork", "code"):
         raise ValueError("--file 只用于保存界面设计图或登记独立脚本")

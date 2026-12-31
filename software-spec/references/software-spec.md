@@ -4,7 +4,7 @@
 
 ## 项目入口
 
-从目标目录向上识别 `.agents/software-spec.json`。仓库标记只存项目身份。找到 `projectId` 时，在标记所属的根目录读取 `status` 和 `workflow`，按已确认的项目继续工作。找到 `mode` 为 `official` 时，直接维护独立官网的 doc 模块，停止生成本地工程文档或向应用自身写入设计。
+从目标目录向上识别 `.agents/software-spec.json`。找到 `projectId` 时，在标记所属的根目录读取 `status` 和 `workflow`，按已确认的项目继续工作。`mode` 为 `official` 时，内部设计和用户手册分别存放在标记指定的 `documentation` 和 `userDocumentation` 目录。只在仓库内维护指定内容，不向自身实例建项。内部手册不进入官网、安装包或公开 Skill。
 
 先核对本机是否已有对应项目。按名称起草或通过网页选择目录创建的项目，确认项目编号后直接绑定。尚未建项时，从用户指定的项目根目录发起初始化。把 `SE` 设为当前宿主的 software-spec 包根目录。使用本机[应用](http://software-spec.test:4317/)，默认项目名取自目录名。`--name`、`--description` 可以提供用户已给出的内容。
 
@@ -97,7 +97,7 @@ python3 -B "$SE/scripts/program.py" spec . capabilities decision-table
 
 `kind` 指明归属对象。把 `technology`、有版本时的 `technologyVersion`、固定属性 `preset` 和该版本的 `fields` 写在对象的 `attributes` 中。根据 `standard`、`required`、`checks` 补齐基础字段、真实关联编号和约束。示例 `example` 只包含专用设计部分，不可冒充项目事实。无技术版本的类型省略版本字段。版本变更先核对新旧字段和引用，在同一次修改中将不再适用的旧字段显式置为 `null`。先预览再保存，禁止用通用表单规避当前项目采用的技术约束。
 
-应用的设计能力目录与 [系统手册](http://software-spec.test:4317/docs/#/doc/manual/capabilities) 采用同一份定义。
+应用的设计能力目录与 [功能手册](http://software-spec.test:4317/docs/#/doc/manual/capabilities) 采用同一份定义。
 
 ## 系统架构
 
