@@ -98,7 +98,9 @@ python3 -B "$SE/scripts/program.py" spec . source idl | python3 -B "$SE/scripts/
 
 ### 从全局定位设计
 
-项目简介写明项目性质、使用者和主要能力。先核对项目定位、业务边界、各领域和总体架构，再按领域、功能、操作、场景和用例展开。业务关系和代码依赖分别取证。用场景关联参与者和操作，用测试项关联受验行为，用业务目标、领域或模块的 `sourceRefs` 保存完整提交号、仓库相对路径、从 1 开始的行号或范围及对应结论。沿引用从用例返回所属功能和项目，避免用单个问题或答案填充多层目标。
+项目简介写明项目性质、使用者和主要能力。先核对项目定位、业务边界、各领域和总体架构，再按领域、功能、操作、场景和用例展开。业务关系和代码依赖分别取证。用场景关联参与者和操作，用测试项关联受验行为，用业务目标、领域、术语、设计令牌或代码模块的 `sourceRefs` 保存完整提交号、仓库相对路径、从 1 开始的行号或范围及对应结论。沿引用从用例返回所属功能和项目，避免用单个问题或答案填充多层目标。
+
+用 `architecture.scopeLevel` 标出「项目总体」「子系统」或「功能实现」。在 `architecture.scenarios` 中只关联实际适用的场景。已有架构未标注层次时，先核对它包含哪些模块、描述哪些依赖，再选择范围。
 
 用 `system` 返回的 `levels` 核对每个编号的上级 `parents`、下级 `children` 和相关对象 `related`。用 `scenario.feature` 表示所属功能，用 `journey` 依次引用操作。用例在 `test.feature` 指向被验证的行为，`test.scenarios` 列出实际覆盖的场景，不把同一功能的全部测试挂到所有场景。多个模块共用同一文件时分别填写 `module.symbol`，保持路径和符号的组合唯一。借助 `sourceRefs` 中的「提交号」「相对路径」「行号」「结论」定位实现，行号可写成 `18` 或 `18-25`。
 
@@ -121,7 +123,7 @@ python3 -B "$SE/scripts/program.py" spec . capabilities decision-table
 
 ## 系统架构
 
-每份架构根据当前版本的表单生成五个视图。系统全景 `graph` 表示有明确依据的节点和有向连接，模块结构 `structure` 表示职责和依赖，模块协作 `interactions` 表示调用和投递，数据流 `data` 区分读取、写入与访问方向未定，部署 `deployment` 表示环境及其中的部署单元。全项目范围见 `projectArchitecture`。模块的 `users` 记录使用角色，接口的 `callers` 记录调用模块。未登记的调用方、尚无部署单元的模块和架构外的模块分别见 `callersUnknown`、`unassigned` 和 `externalModules`。只记录核实过的关系。
+每份架构根据当前版本的表单生成五个视图。系统全景 `graph` 表示有明确依据的节点和有向连接，模块结构 `structure` 表示职责和依赖，模块协作 `interactions` 表示调用和投递，数据流 `data` 区分读取、写入与访问方向未定，部署 `deployment` 表示环境及其中的部署单元。`projectArchitecture` 汇总本版已登记的所有模块，可能包含未划入任何架构的模块。核对总体设计时，查找 `architectures` 中标为「项目总体」的架构。模块的 `users` 记录使用角色，接口的 `callers` 记录调用模块。未登记的调用方、尚无部署单元的模块和架构外的模块分别见 `callersUnknown`、`unassigned` 和 `externalModules`。只记录核实过的关系。
 
 ## 工作流
 
