@@ -22,8 +22,8 @@ MARKER = ".agents/software-spec.json"
 LOCAL = Path.home() / ".config/software-engineering/keys"
 READ = ("status", "schema", "templates", "kinds", "capabilities", "documents", "objects", "relations",
         "impact", "checks", "comments", "versions", "reviews", "events", "sources", "search", "simulate",
-        "tree", "workflow", "board", "system", "views", "designs", "changes", "source", "lint", "preferences")
-WRITE = ("preview", "document", "object", "batch", "comment", "reply", "submit", "snapshot", "design", "artwork", "code", "save-source")
+        "tree", "workflow", "board", "system", "views", "designs", "changes", "source", "lint", "preferences", "semantic")
+WRITE = ("preview", "document", "object", "batch", "comment", "reply", "submit", "snapshot", "design", "artwork", "code", "save-source", "judge")
 
 
 class StopRedirect(HTTPRedirectHandler):
@@ -153,7 +153,7 @@ class Client:
                       data=None if data is None else json.dumps(data, ensure_ascii=False).encode(),
                       headers={"Authorization": "Bearer " + self.key, "Content-Type": "application/json"})
         try:
-            with self.op.open(req, timeout=20) as response:
+            with self.op.open(req, timeout=100 if method == "POST" and path.endswith("/semantic") else 20) as response:
                 return json.load(response)
         except HTTPError as exc:
             try:
@@ -410,6 +410,13 @@ def run(args):
             raise ValueError("导出格式为 idl 或 json")
         query["language"] = target or "idl"
         return client.scoped("source?" + urlencode(query))
+    if action == "judge":
+        if target:
+            raise ValueError("从标准输入传入对象，keys 指定已核对的片段")
+        selection = parse_body()
+        if set(selection) != {"keys"}:
+            raise ValueError("Agent 只能提交 keys，不能覆盖缓存结果")
+        return client.scoped("semantic", "POST", selection)
     if action in ("lint", "save-source"):
         if target:
             raise ValueError("从标准输入传入包含 language 和 text 的 JSON 对象")
