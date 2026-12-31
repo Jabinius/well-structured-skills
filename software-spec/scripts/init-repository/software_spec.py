@@ -12,6 +12,7 @@ import socket
 import stat
 import sys
 import tempfile
+import unicodedata
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -22,7 +23,7 @@ MARKER = ".agents/software-spec.json"
 LOCAL = Path.home() / ".config/software-engineering/keys"
 READ = ("status", "schema", "templates", "kinds", "capabilities", "documents", "objects", "relations",
         "impact", "checks", "comments", "versions", "reviews", "events", "sources", "search", "simulate",
-        "tree", "workflow", "board", "system", "views", "designs", "changes", "source", "lint", "preferences", "semantic")
+        "tree", "workflow", "board", "repositories", "system", "views", "designs", "changes", "source", "lint", "preferences", "semantic")
 WRITE = ("preview", "document", "object", "batch", "comment", "reply", "submit", "snapshot", "design", "artwork", "code", "save-source", "judge")
 
 
@@ -62,7 +63,7 @@ def transport():
     return build_opener(StopRedirect(), ProxyHandler({}))
 
 
-def initialize(root, title=None, description="", history=False, git=False):
+def initialize(root, title=None, description="", history=False, git=False, join=None):
     """只登记待确认的初始化请求。本人在网页确认后，凭据仍需单独签发。"""
     project = Path(root).resolve(strict=True)
     protect_local(project)
@@ -70,6 +71,8 @@ def initialize(root, title=None, description="", history=False, git=False):
         raise ValueError("请使用实际项目根目录，配置目录不能是符号链接")
     if str(project).startswith("/Volumes/") and not Path(*project.parts[:3]).is_mount():
         raise ValueError("目标数据盘离线，已停止初始化")
+    if join is not None:
+        join = checked_uuid(join)
     # Presence of the historical manifest suggests a guide. Never read or modify its contents.
     legacy = project / 'docs'
     if not legacy.is_symlink() and not (legacy / 'manifest.json').is_symlink():
@@ -79,6 +82,9 @@ def initialize(root, title=None, description="", history=False, git=False):
     if git:
         tree, package_name, summary = git_baseline(project)
         body.update(git=tree, name=title or package_name or project.name, description=description or summary)
+    head = checkout(project, tree["revision"] if git else None)
+    if head:
+        body["head"] = head
     raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
     if len(raw) > 8 * 1024 * 1024:
         raise ValueError("当前提交的文件清单超过 8 MiB，请改用普通初始化")
@@ -92,9 +98,10 @@ def initialize(root, title=None, description="", history=False, git=False):
     except OSError:
         raise ValueError("无法连接 Software Spec。请先启动 " + ORIGIN) from None
     uid = checked_uuid(result["id"])
-    return {"url": ORIGIN + "/#/new?request=" + uid, "expiresAt": result["expiresAt"],
+    return {"url": ORIGIN + "/#/new?request=" + uid + ("&join=" + join if join else ""),
+            "expiresAt": result["expiresAt"], **({"head": head} if head else {}),
             **({"git": {k: v for k, v in tree.items() if k != "files"}, "fileCount": len(tree["files"])} if git else {}),
-            "next": "打开本机链接，核对目录并确认创建。在 Agent Key 页签发密钥并复制绑定命令。"}
+            "next": "打开本机链接，选择新建项目或加入项目。确认目录、项目与版本后，在 Agent Key 页核对绑定命令。"}
 
 
 def checked_uuid(value):
@@ -258,6 +265,33 @@ def git_head(root):
     return git_read(root, "rev-parse", "--verify", "HEAD^{commit}").strip().decode("ascii")
 
 
+def checkout(root, expected=None):
+    """Capture the checkout only. No remote URL, network request or branch change."""
+    dot = root / ".git"
+    if not dot.exists() or dot.is_symlink():
+        if expected:
+            raise ValueError("Git 目录发生变化，请重新核对")
+        return None
+
+    def branch():
+        try:
+            ref = git_read(root, "symbolic-ref", "--quiet", "HEAD").decode("utf8").strip()
+            return ref.removeprefix("refs/heads/")
+        except ValueError:
+            return None
+
+    name = branch()
+    try:
+        revision = git_head(root)
+    except ValueError:
+        if expected:
+            raise
+        return {"branch": name} if name else None
+    if (expected and expected != revision) or name != branch():
+        raise ValueError("Git 分支或提交已变化，请重新核对")
+    return {"branch": name, "revision": revision}
+
+
 def git_tree(root, clean):
     top = git_read(root, "rev-parse", "--show-toplevel").removesuffix(b"\n")
     if Path(os.fsdecode(top)).resolve() != root:
@@ -373,6 +407,8 @@ def run(args):
         raise ValueError("--file 只用于保存界面设计图或登记独立脚本")
     if args.release and action != "capabilities":
         raise ValueError("--release 仅用于指定设计能力对应的技术版本")
+    if args.join is not None and action != "init":
+        raise ValueError("--join 仅用于初始化时预选要加入的项目")
     if args.git and action != "init":
         raise ValueError("--git 仅用于从 Git 提交初始化项目")
     if args.history and action != "init":
@@ -380,7 +416,7 @@ def run(args):
     if action == "init":
         if target:
             raise ValueError("请用 --name 指定项目名称")
-        return initialize(root, args.name, args.description, args.history, args.git)
+        return initialize(root, args.name, args.description, args.history, args.git, args.join)
     if action == "bind":
         project = checked_uuid(target or "")
         if marker.exists() and config != {"projectId": project}:
@@ -442,6 +478,10 @@ def run(args):
         if not state["version"]:
             raise ValueError("请先创建目标版本")
         values = code_input(root, args.file)
+        # Match the folder selected by the owner without sending the absolute path.
+        values["location"] = hashlib.sha256(unicodedata.normalize("NFC", str(root)).encode()).hexdigest()
+        if values["type"] == "git":
+            values["branch"] = checkout(root, values["revision"])["branch"]
         return client.scoped("code", "POST", {**values, "expectedAt": state["updatedAt"]})
     if action == "status":
         state = client.scoped(suffix)
@@ -521,6 +561,7 @@ def main(argv=None):
     parser.add_argument("target", nargs="?")
     parser.add_argument("--name", help="初始化时的项目名称，默认使用目录名")
     parser.add_argument("--description", default="", help="初始化时的项目简介")
+    parser.add_argument("--join", metavar="PROJECT_UUID", help="预选要加入的项目，仍需本人在网页确认")
     parser.add_argument("--git", action="store_true", help="仅从本机 Git 当前提交起草立项书和目标版本，忽略未提交的修改")
     parser.add_argument("--history", action="store_true", help="在初始化确认页预选历史资料接入引导，不读取文件")
     parser.add_argument("--file", type=Path, help="项目内设计导出图或独立脚本的相对路径")
