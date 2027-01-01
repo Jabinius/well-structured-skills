@@ -23,8 +23,8 @@ MARKER = ".agents/software-spec.json"
 LOCAL = Path.home() / ".config/software-engineering/keys"
 READ = ("status", "schema", "templates", "kinds", "capabilities", "documents", "objects", "relations",
         "impact", "checks", "comments", "versions", "reviews", "events", "sources", "search", "simulate",
-        "tree", "workflow", "board", "repositories", "system", "views", "designs", "changes", "source", "lint", "preferences", "semantic")
-WRITE = ("preview", "document", "object", "batch", "comment", "reply", "submit", "snapshot", "design", "artwork", "code", "save-source", "judge")
+        "tree", "workflow", "board", "repositories", "system", "views", "designs", "changes", "source", "lint", "preferences", "semantic", "ideas")
+WRITE = ("preview", "document", "object", "batch", "comment", "reply", "submit", "snapshot", "design", "artwork", "code", "save-source", "judge", "idea")
 
 
 class StopRedirect(HTTPRedirectHandler):
@@ -474,6 +474,19 @@ def run(args):
         raise ValueError("历史版本只读")
     query = {k: v for k, v in vars(args).items() if k in ("version", "kind", "template", "status", "author", "before", "subject") and v}
     suffix = "?" + urlencode(query) if query else ""
+    if action == "ideas":
+        if target:
+            query["target"] = item_id(target)
+        return client.scoped("ideas" + ("?" + urlencode(query) if query else ""))
+    if action == "idea":
+        if target:
+            raise ValueError("请从标准输入传入带 action 和 expectedAt 的构思记录")
+        data = parse_body()
+        if data.get("action") not in ("note", "question", "propose", "comment", "research", "evidence") or "existing" in data:
+            raise ValueError("Agent 可记录想法、提出问题和方案、讨论、调研或提交证据。关联已有讨论、决定与定版请由本人操作。")
+        if not data.get("expectedAt"):
+            raise ValueError("请先用 ideas 核对构思，传入这次读取的 expectedAt")
+        return client.scoped("ideas", "POST", data)
     if action == "source":
         if target not in (None, "idl", "json"):
             raise ValueError("导出格式为 idl 或 json")
@@ -521,8 +534,13 @@ def run(args):
         if not target:
             raise ValueError("需要检索词")
         state = client.scoped(suffix)
-        return {k: [x for x in state[k] if target.casefold() in json.dumps(x, ensure_ascii=False).casefold()]
-                for k in ("documents", "objects", "threads")}
+        def matches(rows):
+            return [x for x in rows if target.casefold() in json.dumps(x, ensure_ascii=False).casefold()]
+
+        hits = {k: matches(state[k]) for k in ("documents", "objects", "threads")}
+        if state.get("ideas"):
+            hits["ideas"] = {name: matches(rows) for name, rows in state["ideas"].items() if isinstance(rows, list)}
+        return hits
     if action == "comments" and target and not re.fullmatch("[a-f0-9-]{36}", target):
         query["target"] = item_id(target)
         return client.scoped("comments?" + urlencode(query))

@@ -87,6 +87,41 @@ python3 -B "$SE/scripts/program.py" spec . source idl | python3 -B "$SE/scripts/
 
 用 `system` 按产品设计、UI 设计、软件系统设计、质量保障读取设计目录。每条记录的 `form` 是维护入口，`members` 是表单明细，`references` 定位到引用它的文档变量。修改参数或表字段前，先用 `designs` 读取完整的所属接口或数据表。对照设计编号和引用位置核实影响范围。
 
+## 从一句话开始构思
+
+没有名称、仓库或版本号时，在本机的项目列表选择「新建构思」，只写原话即可保存。已有项目从侧栏进入「构思」。先保留冲突的原话和提出人，再把它们归入问题。已有讨论由本人直接关联。先确认用户想解决的问题，再并列写方案的好处、代价和可证伪条件。调研要写判断标准、方法、来源和适用范围，反例也要保留。
+
+用已绑定项目的命令读取当前决定、备选项、证据、待复核对象和确认过的交付范围。设计对象带编号时可反查决定和每一步关联。
+
+```sh
+python3 -B "$SE/scripts/program.py" spec . ideas
+python3 -B "$SE/scripts/program.py" spec . ideas TC-004
+python3 -B "$SE/scripts/program.py" spec . ideas --version 1.0.0
+```
+
+`progress` 中的 `current` 是已采纳的决定，`versions` 和 `pending` 分别给出进入过的版本与待核对对象。结合 `origins[].routes` 检查各条路径和旧依据。用 `search` 搜索原始记录、候选方案和决定。未采纳、已替代或暂缓的记录只能解释历史取舍。
+
+获准参与且持有评论权限时，用 `python3 -B "$SE/scripts/program.py" spec . idea` 从标准输入接收一个 JSON 对象。每次写入前重新查 `ideas`，核对原话、问题及当前状态，把这次读到的 `expectedAt` 原样传入。过期时重新比较，禁止盲目覆盖或重复提交。下面的编号和时间必须换为实际值。
+
+```json
+{"action":"propose","expectedAt":"2026-01-01T00:00:00.000Z","question":"QST-001","title":"个人阅读计划","benefit":"独自阅读也能按自己的节奏推进","cost":"需要在漏读后支持改期","sources":["IDE-002"]}
+```
+
+| action | 本次提交的内容 |
+| --- | --- |
+| `note` | `text` 保存一条原话，保留相反意见 |
+| `question` | `text` 表述一个待解决问题，`sources` 引用想法编号，可用 `origin` 指明起点对象并分别附上 `level`、`domains`、`views`、`grain` |
+| `propose` | `question`、`title`、`benefit`、`cost` 和可选的 `sources` |
+| `comment` | `question`、`text` 在同一讨论回复 |
+| `research` | `question`、`text`、`criterion`、`method` 和可选的方案编号 `option` |
+| `evidence` | `question`、调研编号 `thread`、`text`、`source`、`scope`，`kind` 选观察 `observation`、反例 `counterexample` 或缺口 `gap` |
+
+只有本人能确认取舍、改变关联、复核或定版。区分决定所在层次、是否采纳和是否排期。局部算法可先验证，上层目标可以继续讨论。上层变化后逐项看旧值、当前值、下游和实测依据，核对直接影响与间接路径。保留被推翻的理由和原版本证据。核对纳入项、排除项和验收条件后由本人确认交付范围。确认范围后仍要按工作流提交候选快照、验收和发布。检查 `PM-01-0009` 时回看范围对应的决定和对象修订。
+
+### 复用本机对象库
+
+本人可在「设置 → 本机对象库」定义通用对象、存储、消息、模型或服务的字段，在各项目分别选用。字段定义按修订固定在对应设计对象里。用 `objects` 读取该项目的对象，核对 `catalogId`、`catalogRevision` 和字段表。更新时保留定义、列与顺序，只填项目自己的值。Agent 不能浏览或更改本机全局定义，定义升级由本人逐个项目确认。升级后核对旧值、新字段默认值、必填项和下游用例。
+
 ## 系统设计
 
 1. 阅读 `system` 返回的 `layers`、`architectures`、`paths`、`quality`。每层 `navigation` 只含一级入口。`kinds` 保留完整索引。用 `parent` 核对明细归属。接口参数归入接口，表字段归入数据表，执行记录归入测试项。核对一级功能、二级功能、三级功能的归属，沿实际模块的输入和输出依次查到接口、消息、任务、存储和日志。未登记的依赖需要核实。
